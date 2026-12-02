@@ -5,42 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Game Tools</title>
   <meta name="description" content="Small fan-made web tools for video games.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@700;800&display=swap">
   <link rel="stylesheet" href="hub.css">
 </head>
 <body>
   <main>
-    <header>
+    <header class="masthead">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>4 tools &middot; in your browser &middot; no install</p>
       <h1>Game Tools</h1>
-      <p>Small fan-made web tools for video games. Each one runs in the browser, no install.</p>
+      <p class="lede">Small fan-made trainers, sims and planners. Each one is its own little thing, with its own look.</p>
     </header>
 
-    <ul class="grid">
+    <ul class="shelf">
       <li>
-        <a class="card" href="special-move-trainer/">
-          <span class="game">Fighting games</span>
-          <h2>Special Move Trainer</h2>
-          <p>Flashcard drill for special-move inputs that lights up your own controller and listens to your gamepad.</p>
+        <a class="tool smt" href="special-move-trainer/">
+          <div class="preview" aria-hidden="true">
+            <div class="inputs">
+              <kbd>&darr;</kbd><kbd>&searr;</kbd><kbd>&rarr;</kbd><span class="plus">+</span><kbd class="btn-a">P</kbd>
+            </div>
+            <span class="status">LISTENING&hellip;</span>
+          </div>
+          <div class="body">
+            <span class="tag">Fighting games</span>
+            <h2>Special Move Trainer</h2>
+            <p>Flashcard drill for special-move inputs that lights up your own controller and listens to your gamepad.</p>
+            <span class="go">Start drilling <span aria-hidden="true">&rarr;</span></span>
+          </div>
         </a>
       </li>
       <li>
-        <a class="card" href="marvel-rivals-sim/">
-          <span class="game">Marvel Rivals</span>
-          <h2>Marvel Rivals Sim</h2>
-          <p>Hero and team visualizer with roster stats, range falloff rings, zones and image overlays.</p>
+        <a class="tool mrs" href="marvel-rivals-sim/">
+          <div class="preview" aria-hidden="true">
+            <div class="rings"><span></span><span></span><span></span></div>
+            <span class="stamp">Field file</span>
+          </div>
+          <div class="body">
+            <span class="tag">Marvel Rivals</span>
+            <h2>Marvel Rivals <em>Sim</em></h2>
+            <p>Hero and team visualizer with roster stats, range falloff rings, zones and image overlays.</p>
+            <span class="go">Open the board <span aria-hidden="true">&rarr;</span></span>
+          </div>
         </a>
       </li>
       <li>
-        <a class="card" href="deadlock-soul-ledger/">
-          <span class="game">Deadlock</span>
-          <h2>Deadlock Soul Ledger</h2>
-          <p>Jungle camp, trooper and boon soul values by minute, and how many spawns fit before a cutoff.</p>
+        <a class="tool dsl" href="deadlock-soul-ledger/">
+          <div class="preview" aria-hidden="true">
+            <div class="bars">
+              <span style="--h:28%;--c:#9085e9"></span><span style="--h:42%;--c:#4b95ea"></span><span style="--h:55%;--c:#ef7a45"></span><span style="--h:70%;--c:#2fbf8a"></span><span style="--h:88%;--c:#e3b42e"></span><span style="--h:64%;--c:#9085e9"></span><span style="--h:78%;--c:#4b95ea"></span>
+            </div>
+            <span class="ledger-num">+12,480</span>
+          </div>
+          <div class="body">
+            <span class="tag">Deadlock</span>
+            <h2>Deadlock Soul Ledger</h2>
+            <p>Jungle camp, trooper and boon soul values by minute, and how many spawns fit before a cutoff.</p>
+            <span class="go">Read the ledger <span aria-hidden="true">&rarr;</span></span>
+          </div>
         </a>
       </li>
       <li>
-        <a class="card" href="pokemon-sleep-cooking/">
-          <span class="game">Pokémon Sleep</span>
-          <h2>Pokémon Sleep Cooking Planner</h2>
-          <p>Recipe and ingredient planner for weekly cooking.</p>
+        <a class="tool psc" href="pokemon-sleep-cooking/">
+          <div class="preview" aria-hidden="true">
+            <div class="chips">
+              <span class="c1">Curry</span><span class="c2">Salad</span><span class="c3">Dessert</span>
+            </div>
+            <span class="week">Mon &middot; Tue &middot; Wed &middot; Thu &middot; Fri &middot; Sat &middot; Sun</span>
+          </div>
+          <div class="body">
+            <span class="tag">Pokémon Sleep</span>
+            <h2>Pokémon Sleep Cooking Planner</h2>
+            <p>Recipe and ingredient planner for weekly cooking.</p>
+            <span class="go">Plan the week <span aria-hidden="true">&rarr;</span></span>
+          </div>
         </a>
       </li>
     </ul>
