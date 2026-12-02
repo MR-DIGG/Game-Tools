@@ -1,47 +1,176 @@
-/* Hub page styles only. Tools in subfolders must not depend on this file. */
+/* Hub page styles only. Tools in subfolders must not depend on this file.
+   Each card borrows the palette and type of the tool it links to. */
 :root {
-  --bg: #0e1014;
-  --surface: #171a21;
-  --surface-hover: #1e222b;
-  --border: #2a2f3a;
-  --text: #e6e8ec;
-  --muted: #9aa1ad;
-  --accent: #7aa2ff;
+  --bg: #0b0c10;
+  --text: #e8e9ee;
+  --muted: #8f95a3;
+  --line: #22252e;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(1200px 500px at 15% -10%, #1a1d29 0%, transparent 60%),
+    radial-gradient(900px 400px at 100% 0%, #1b1512 0%, transparent 55%),
+    var(--bg);
   color: var(--text);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 16px/1.5 var(--sans);
   min-height: 100vh;
 }
-main { max-width: 960px; margin: 0 auto; padding: 48px 16px 64px; }
-header h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: -0.01em; }
-header p { color: var(--muted); margin: 0 0 32px; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
+main { max-width: 1080px; margin: 0 auto; padding: 56px 16px 64px; }
+
+/* Masthead */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin: 0 0 18px; padding: 6px 12px;
+  border: 1px solid var(--line); border-radius: 999px;
+  font: 500 .75rem/1 var(--mono); letter-spacing: .04em; color: var(--muted);
+}
+.eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 10px #3ddc84; }
+.masthead h1 {
+  margin: 0 0 10px;
+  font: 600 clamp(2.4rem, 7vw, 4rem)/1 var(--sans);
+  letter-spacing: -.035em;
+}
+.lede { margin: 0 0 40px; max-width: 34rem; color: var(--muted); font-size: 1.05rem; }
+
+/* Shelf */
+.shelf {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
   padding: 0; margin: 0; list-style: none;
 }
-.card {
-  display: flex; flex-direction: column; gap: 6px;
-  height: 100%;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  color: inherit; text-decoration: none;
-  transition: background .15s, border-color .15s, transform .15s;
+@media (max-width: 720px) { .shelf { grid-template-columns: 1fr; } }
+
+.tool {
+  --t-bg: #15171d; --t-ink: var(--text); --t-muted: var(--muted); --t-accent: #7aa2ff; --t-line: var(--line);
+  --t-font: var(--sans); --t-title: var(--sans);
+  display: flex; flex-direction: column; height: 100%;
+  background: var(--t-bg); color: var(--t-ink);
+  border: 1px solid var(--t-line); border-radius: 16px; overflow: hidden;
+  font-family: var(--t-font); text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
-.card:hover, .card:focus-visible {
-  background: var(--surface-hover);
-  border-color: var(--accent);
-  transform: translateY(-2px);
+.tool:hover, .tool:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--t-accent);
+  box-shadow: 0 18px 40px -18px var(--t-accent);
   outline: none;
 }
-.card .game { color: var(--accent); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
-.card h2 { font-size: 1.15rem; margin: 0; }
-.card p { color: var(--muted); margin: 0; font-size: .95rem; }
-footer { margin-top: 48px; color: var(--muted); font-size: .85rem; }
+.tool:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 3px; }
+
+.preview {
+  position: relative; height: 150px;
+  display: flex; align-items: center; justify-content: center;
+  border-bottom: 1px solid var(--t-line); overflow: hidden;
+}
+.body { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; flex: 1; }
+.tag { font: 600 .72rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--t-accent); }
+.tool h2 { margin: 0; font-family: var(--t-title); font-size: 1.35rem; line-height: 1.2; }
+.tool p { margin: 0; color: var(--t-muted); font-size: .95rem; flex: 1; }
+.go { margin-top: 6px; font-weight: 600; font-size: .9rem; color: var(--t-accent); }
+.go span { display: inline-block; transition: transform .2s ease; }
+.tool:hover .go span, .tool:focus-visible .go span { transform: translateX(4px); }
+
+/* Special Move Trainer: arcade-terminal, cyan and magenta on black */
+.smt {
+  --t-bg: #0b0b13; --t-ink: #eceaf4; --t-muted: #8d8ba1; --t-accent: #4cc9f0; --t-line: #1e1e2e;
+  --t-font: "Segoe UI Variable Display", "Segoe UI", var(--sans);
+  --t-title: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+.smt h2 { letter-spacing: -.02em; text-transform: uppercase; font-size: 1.2rem; }
+.smt .preview {
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 50% 120%, rgba(247,37,133,.25), transparent 60%),
+    #050508;
+  flex-direction: column; gap: 14px;
+}
+.smt .inputs { display: flex; align-items: center; gap: 8px; }
+.smt kbd {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border: 1px solid #2c2c44; border-radius: 10px; background: #12121d;
+  font: 600 1.15rem/1 var(--mono); color: #4cc9f0;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.5);
+}
+.smt kbd.btn-a { border-radius: 50%; color: #fff; background: #f72585; border-color: #f72585; box-shadow: 0 0 18px rgba(247,37,133,.6); }
+.smt .plus { color: #55536a; font: 600 1rem var(--mono); }
+.smt .status { font: 600 .68rem/1 var(--mono); letter-spacing: .2em; color: #3ddc84; }
+.smt:hover kbd:not(.btn-a) { border-color: #4cc9f0; box-shadow: 0 0 12px rgba(76,201,240,.45); }
+
+/* Marvel Rivals Sim: editorial dossier, paper on ink with a red stamp */
+.mrs {
+  --t-bg: #15130e; --t-ink: #e8e2d4; --t-muted: #b8b0a0; --t-accent: #c8492e; --t-line: #2a271f;
+  --t-title: "Instrument Serif", Georgia, serif;
+}
+.mrs h2 { font-weight: 400; font-size: 1.75rem; letter-spacing: -.01em; }
+.mrs h2 em { color: #c8492e; }
+.mrs .preview {
+  background:
+    linear-gradient(#2a271f 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, #2a271f 1px, transparent 1px) 0 0 / 22px 22px,
+    #100e0a;
+}
+.mrs .rings { position: relative; width: 130px; height: 130px; }
+.mrs .rings span {
+  position: absolute; inset: 0; margin: auto; border-radius: 50%;
+  border: 1px dashed #7a7468;
+}
+.mrs .rings span:nth-child(1) { width: 130px; height: 130px; }
+.mrs .rings span:nth-child(2) { width: 86px; height: 86px; border-style: solid; border-color: #b8b0a0; }
+.mrs .rings span:nth-child(3) { width: 14px; height: 14px; background: #e8e2d4; border: 0; box-shadow: 0 0 0 4px rgba(200,73,46,.35); }
+.mrs .stamp {
+  position: absolute; right: 16px; top: 16px; transform: rotate(-8deg);
+  padding: 3px 8px; border: 2px solid #c8492e; border-radius: 3px;
+  font: 600 .68rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #c8492e;
+}
+.mrs:hover .rings span:nth-child(1) { animation: spin 14s linear infinite; }
+
+/* Deadlock Soul Ledger: brass ledger, condensed display type */
+.dsl {
+  --t-bg: #171b22; --t-ink: #e9ebef; --t-muted: #9aa2ae; --t-accent: #d9b25c; --t-line: #2a3039;
+  --t-title: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+}
+.dsl h2 { font-weight: 800; font-size: 1.75rem; text-transform: uppercase; letter-spacing: .01em; }
+.dsl .preview {
+  background: linear-gradient(transparent 0 calc(100% - 1px), #232831 0) 0 0 / 100% 25%, #101318;
+  align-items: flex-end; justify-content: space-between; padding: 22px 24px 0;
+}
+.dsl .bars { display: flex; align-items: flex-end; gap: 8px; height: 100%; }
+.dsl .bars span {
+  width: 18px; height: var(--h); background: var(--c); border-radius: 3px 3px 0 0; opacity: .9;
+  transform-origin: bottom; transition: transform .3s ease;
+}
+.dsl:hover .bars span { transform: scaleY(1.08); }
+.dsl .ledger-num {
+  align-self: center; font: 800 2.1rem/1 "Big Shoulders Display", Impact, sans-serif; color: #d9b25c;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pokémon Sleep Cooking Planner: warm, soft, rounded (text only, no game art) */
+.psc {
+  --t-bg: #fff6f0; --t-ink: #3a2e2a; --t-muted: #8a7a73; --t-accent: #f4785a; --t-line: #f0e2da;
+  --t-font: Nunito, system-ui, sans-serif; --t-title: Nunito, system-ui, sans-serif;
+  border-radius: 22px;
+}
+.psc h2 { font-weight: 800; }
+.psc .tag { color: #e0663f; }
+.psc .preview { background: #ffe9dd; flex-direction: column; gap: 14px; border-bottom-color: #f6d6c6; }
+.psc .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.psc .chips span {
+  padding: 8px 16px; border-radius: 999px; font: 800 .95rem/1 Nunito, sans-serif; color: #fff;
+  box-shadow: 0 3px 0 rgba(58,46,42,.12); transition: transform .2s ease;
+}
+.psc .c1 { background: #f6a23a; } .psc .c2 { background: #5bb85d; } .psc .c3 { background: #e86aa6; }
+.psc .week { font: 700 .72rem/1 Nunito, sans-serif; letter-spacing: .06em; color: #b49184; }
+.psc:hover .c1 { transform: translateY(-3px) rotate(-3deg); }
+.psc:hover .c3 { transform: translateY(-3px) rotate(3deg); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .tool, .tool *, .tool:hover * { transition: none !important; animation: none !important; }
+  .tool:hover, .tool:focus-visible { transform: none; }
+}
+
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
