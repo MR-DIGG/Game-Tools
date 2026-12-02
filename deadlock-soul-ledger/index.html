@@ -1,0 +1,593 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Deadlock Soul Ledger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single deco-ruled ledger column; controls pinned at top, charts stacked in labeled panels */
+:root{
+  --bg:#eef0f3; --panel:#ffffff; --ink:#15181d; --muted:#5d6470; --rule:#d5d9e0; --grid:#e4e7ec;
+  --brass:#8a6516; --brass-soft:#f3ead6;
+  --c-small:#2a78d6; --c-med:#d4561f; --c-large:#138a60; --c-sinner:#a87800; --c-trooper:#6250d6;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101318; --panel:#171b22; --ink:#e9ebef; --muted:#9aa2ae; --rule:#2a3039; --grid:#232831;
+  --brass:#d9b25c; --brass-soft:#2a2416;
+  --c-small:#4b95ea; --c-med:#ef7a45; --c-large:#2fbf8a; --c-sinner:#e3b42e; --c-trooper:#9085e9; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101318; --panel:#171b22; --ink:#e9ebef; --muted:#9aa2ae; --rule:#2a3039; --grid:#232831;
+  --brass:#d9b25c; --brass-soft:#2a2416;
+  --c-small:#4b95ea; --c-med:#ef7a45; --c-large:#2fbf8a; --c-sinner:#e3b42e; --c-trooper:#9085e9; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{border-bottom:3px double var(--brass);padding-bottom:14px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,7vw,56px);line-height:.95;margin:0;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+h1 span{color:var(--brass)}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px;max-width:60ch}
+.patch{font-family:var(--f-mono);font-size:12px;color:var(--brass);border:1px solid var(--brass);padding:4px 8px;border-radius:3px;white-space:nowrap}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ctl{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.ctl output{font-family:var(--f-mono);font-size:13px;color:var(--ink);letter-spacing:0;text-transform:none}
+input[type=range]{width:100%;accent-color:var(--brass)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--sc);border-radius:0 0 6px 6px;padding:10px 12px;min-width:0}
+.stat .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-family:var(--f-display);font-weight:800;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat .h{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+section.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+h2{font-family:var(--f-display);font-weight:600;font-size:24px;text-transform:uppercase;letter-spacing:.03em;margin:0;display:flex;gap:10px;align-items:baseline}
+h2 small{font-family:var(--f-mono);font-size:11px;color:var(--brass);letter-spacing:.08em}
+.note{color:var(--muted);font-size:13px;margin:0;max-width:70ch}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:2px;background:var(--lc);display:inline-block}
+.chart{position:relative;height:300px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 13px var(--f-body);background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brass-soft);border-color:var(--brass);color:var(--brass)}
+.seg button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom:1px solid var(--rule);padding:6px 8px}
+td{padding:6px 8px;border-bottom:1px solid var(--grid);font-family:var(--f-mono);font-size:13px}
+td:first-child{font-family:var(--f-body)}
+tfoot td{color:var(--brass);font-weight:500;border-bottom:none}
+.view{display:flex;flex-direction:column;gap:20px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule)}
+.tabs button{font:600 18px var(--f-display);text-transform:uppercase;letter-spacing:.06em;background:transparent;color:var(--muted);border:none;border-bottom:3px solid transparent;padding:8px 14px;margin-bottom:-1px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--brass);border-bottom-color:var(--brass)}
+.tabs button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.herohead{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.herohead .note{margin:0}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}
+.checks label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.checks input{accent-color:var(--brass);width:16px;height:16px}
+.ctl.flat{border:none;padding:0;background:transparent}
+.spbar{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--f-mono);font-size:13px}
+.spbar span{background:var(--brass-soft);color:var(--ink);border-radius:4px;padding:4px 8px}
+.spbar span b{color:var(--brass);font-weight:500}
+.spbar .tot{background:transparent;border:1px solid var(--brass)}
+.sources{font-size:13px;color:var(--muted)}
+.sources a{color:var(--brass)}
+.sources ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Deadlock <span>Soul</span> Ledger</h1>
+      <p class="sub">Jungle camp, trooper and boon numbers in one place. Move the sliders to see values at any minute and how many spawns fit before a cutoff.</p>
+    </div>
+    <span class="patch">Wiki data · Oct 2026</span>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-jungle" data-view="jungle" aria-selected="true">Jungle &amp; lanes</button>
+    <button type="button" role="tab" id="tab-heroes" data-view="heroes" aria-selected="false">Heroes</button>
+    <button type="button" role="tab" id="tab-sustain" data-view="sustain" aria-selected="false">Sustain</button>
+  </nav>
+
+  <div id="view-jungle" class="view">
+
+  <div class="controls">
+    <div class="ctl">
+      <label for="cap">Match cutoff <output id="capOut">25:00</output></label>
+      <input id="cap" type="range" min="10" max="45" step="1" value="25">
+    </div>
+    <div class="ctl">
+      <label for="minute">Look up a minute <output id="minOut">20:00</output></label>
+      <input id="minute" type="range" min="0" max="45" step="0.5" value="20">
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="panel">
+    <h2>Souls at each spawn <small>PER UNIT</small></h2>
+    <div class="legend" id="lgSouls"></div>
+    <div class="chart"><canvas id="cSouls" role="img" aria-label="Soul value per unit at each spawn time for small, medium and large Haunts and Sinner's Sacrifice">Soul values by spawn time.</canvas></div>
+    <p class="note">Assumes each camp is cleared the moment it spawns. Respawn timers start only when a camp is fully cleared, so real matches drift later and slightly higher.</p>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Haunt health <small>BASE TIER</small></h2>
+      <div class="legend" id="lgHp"></div>
+      <div class="chart"><canvas id="cHp" role="img" aria-label="Haunt health per unit at each spawn time">Haunt health by spawn time.</canvas></div>
+      <p class="note">+2.1% per minute from match start, treated as linear. Large Haunts also carry 60% bullet / 55% spirit resist versus 50% / 45%.</p>
+    </section>
+    <section class="panel">
+      <h2>Souls per 100 HP <small>EFFICIENCY</small></h2>
+      <div class="legend" id="lgEff"></div>
+      <div class="chart"><canvas id="cEff" role="img" aria-label="Souls earned per 100 health of Haunt over match time">Souls per 100 HP over time.</canvas></div>
+      <p class="note">Health grows about twice as fast as bounty (2.1% vs ~1.08% per minute), so every camp pays a little less per point of damage as the match goes on.</p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Spawn schedule <small>PER CAMP LOCATION</small></h2>
+    <div class="seg" id="seg" role="group" aria-label="Choose camp type"></div>
+    <div class="tblwrap"><table id="tbl"></table></div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Spawns before cutoff</h2>
+      <div class="chart" style="height:240px"><canvas id="cCount" role="img" aria-label="Number of theoretical spawns per camp type before the cutoff">Spawn counts.</canvas></div>
+      <p class="note" id="countNote"></p>
+    </section>
+    <section class="panel">
+      <h2>Troopers <small>LANE CREEPS</small></h2>
+      <div class="chart" style="height:240px"><canvas id="cTroop" role="img" aria-label="Trooper soul value over match time, 100 plus 2 per minute">Trooper value over time.</canvas></div>
+      <p class="note">100 + 2 per minute, half as a ground orb (can't be denied) and half as a floating orb. Shared 54% each with 2 heroes nearby, 36% each with 3.</p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Boon scaling <small>BULLET DAMAGE</small></h2>
+    <div class="legend" id="lgBoon"></div>
+    <div class="chart"><canvas id="cBoon" role="img" aria-label="Bullet damage per bullet by boon level from 0 to 35 for Paradox, Abrams, Paige and Infernus">Boon bullet damage by hero.</canvas></div>
+    <div class="tblwrap"><table id="tblBoon"></table></div>
+    <p class="note">One boon per level, earned from souls rather than time. Level 0 starts at 600 souls and the cap is level 35 at 49,200 souls. Boons also raise melee damage, spirit power and health (Abrams +49 HP, Infernus +39 HP per boon).</p>
+  </section>
+
+  <div class="sources">
+    <strong>Sources</strong>
+    <ul>
+      <li><a href="https://deadlock.wiki/Souls">Souls, The Deadlock Wiki</a> (bounty values and sharing)</li>
+      <li><a href="https://deadlock.wiki/Haunt">Haunt, The Deadlock Wiki</a> (camp health, spawn and respawn timers)</li>
+      <li><a href="https://deadlock.wiki/Boon">Boon, The Deadlock Wiki</a> (per-boon hero stats)</li>
+    </ul>
+    <p>Sinner's Sacrifice has no listed respawn timer; this page uses the medium camp's 4:50. Community data, so check in-game numbers after patches.</p>
+  </div>
+  </div>
+
+  <div id="view-heroes" class="view" hidden>
+    <div class="herohead">
+      <div class="seg" role="group" aria-label="Choose hero"><button type="button" aria-pressed="true">Lash</button></div>
+      <p class="note">Lash is the only hero logged so far.</p>
+    </div>
+
+    <div class="controls">
+      <div class="ctl">
+        <label for="hSouls">Souls collected <output id="hSoulsOut"></output></label>
+        <input id="hSouls" type="range" min="600" max="49200" step="100" value="21200">
+      </div>
+      <div class="ctl">
+        <label for="hPace">Farm pace <output id="hPaceOut"></output></label>
+        <input id="hPace" type="range" min="400" max="1600" step="50" value="900">
+      </div>
+      <div class="ctl">
+        <label for="hDist">Ground Strike fall distance <output id="hDistOut"></output></label>
+        <input id="hDist" type="range" min="0" max="60" step="1" value="15">
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Spirit build <small>TOGGLES</small></h2>
+      <div class="seg" id="spiritSeg" role="group" aria-label="Spirit item">
+        <button type="button" data-item="none" aria-pressed="true">No spirit item</button>
+        <button type="button" data-item="extra" aria-pressed="false">Extra Spirit · 800</button>
+        <button type="button" data-item="improved" aria-pressed="false">Improved Spirit · 1,600</button>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="gsT3"> Ground Strike tier 3 (+120% per meter)</label>
+        <label><input type="checkbox" id="flogT3"> Flog tier 3 (+80 damage)</label>
+      </div>
+      <div class="ctl flat">
+        <label for="hOther">Other spirit items bought <output id="hOtherOut"></output></label>
+        <input id="hOther" type="range" min="0" max="24000" step="800" value="0">
+      </div>
+      <div class="spbar" id="spBar" aria-live="polite"></div>
+      <p class="note">Spirit power = boons (+1.1 each) + the item's own spirit + the investment bonus for total souls spent on spirit items. Improved Spirit is an upgrade of Extra Spirit, so it counts as 1,600 invested. The "other items" slider adds only their investment bonus, not those items' own stats.</p>
+    </section>
+
+    <div class="stats" id="hStats"></div>
+
+    <section class="panel">
+      <h2>Boon scaling <small>BASE STATS</small></h2>
+      <div class="seg axisSeg" role="group" aria-label="Horizontal axis">
+        <button type="button" data-axis="boon" aria-pressed="true">By boon level</button>
+        <button type="button" data-axis="min" aria-pressed="false">By minute (farm pace)</button>
+      </div>
+      <div class="legend" id="lgHero"></div>
+      <div class="chart"><canvas id="cHero" role="img" aria-label="Lash base stat growth as percent over base by boon level">Lash stat growth.</canvas></div>
+      <p class="note">Per boon: +50 health, +0.31 bullet damage, +1.58 light melee, +3.67 heavy melee, +1.1 spirit power. Health grows fastest (about +224% at boon 35). Minutes assume a steady farm pace from the 600 starting souls, so treat them as a rough guide.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Ground Strike by distance <small>SLAM</small></h2>
+      <div class="legend" id="lgGs"></div>
+      <div class="chart"><canvas id="cGs" role="img" aria-label="Lash Ground Strike damage by fall distance from 0 to 60 meters">Ground Strike damage by distance.</canvas></div>
+      <div class="checks">
+        <label><input type="checkbox" id="addFlog"> Add Flog (slam + Flog combo)</label>
+      </div>
+      <div class="checks" id="gsVs" role="group" aria-label="Show damage dealt to a Haunt">
+        <label><input type="checkbox" id="vsSmall" value="0.45"> Vs small Haunt (45% spirit resist)</label>
+        <label><input type="checkbox" id="vsMed" value="0.45"> Vs medium Haunt (45%)</label>
+        <label><input type="checkbox" id="vsLarge" value="0.55"> Vs large Haunt (55%)</label>
+      </div>
+      <p class="note" id="gsNote"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Ability growth <small>WITH YOUR BUILD</small></h2>
+      <div class="legend" id="lgAb"></div>
+      <div class="chart"><canvas id="cAb" role="img" aria-label="Lash ability damage as boons and spirit power increase">Ability damage growth.</canvas></div>
+      <div class="tblwrap"><table id="tblAb"></table></div>
+    </section>
+
+    <div class="sources">
+      <strong>Sources</strong>
+      <ul>
+        <li><a href="https://deadlock.wiki/Lash">Lash, The Deadlock Wiki</a> (stats, abilities, Sept 16 2026 changes)</li>
+        <li><a href="https://deadlock.wiki/Boon">Boon, The Deadlock Wiki</a> (souls per level)</li>
+        <li><a href="https://deadlock.wiki/Extra_Spirit">Extra Spirit</a> and <a href="https://deadlock.wiki/Improved_Spirit">Improved Spirit</a>, The Deadlock Wiki</li>
+        <li><a href="https://www.deadlockmeta.dev/en/mechanics/investment-bonus">Investment bonus, deadlockmeta.dev</a> (spirit thresholds)</li>
+      </ul>
+      <p>The wiki lists Ground Strike's tier 3 as +120% damage per meter with doubled spirit scaling; this page applies both to every meter. Death Slam and Flog values ignore their slow, stun and heal effects.</p>
+    </div>
+  </div>
+
+  <div id="view-sustain" class="view" hidden>
+    <p class="note">Restorative Shot vs Melee Lifesteal, two 800-soul heal-on-hit items. Set how long you go without proccing once each item is ready, and how many procs land on NPCs instead of heroes.</p>
+
+    <div class="controls">
+      <div class="ctl">
+        <label for="sWin">Fight length <output id="sWinOut"></output></label>
+        <input id="sWin" type="range" min="10" max="180" step="5" value="60">
+      </div>
+    </div>
+
+    <div class="grid2">
+      <section class="panel">
+        <h2>Restorative Shot <small>WEAPON · 800</small></h2>
+        <div class="ctl flat">
+          <label for="rDelay">Seconds without proccing once ready <output id="rDelayOut"></output></label>
+          <input id="rDelay" type="range" min="0" max="30" step="0.5" value="1">
+        </div>
+        <div class="ctl flat">
+          <label for="rNpc">Procs on NPCs or orbs <output id="rNpcOut"></output></label>
+          <input id="rNpc" type="range" min="0" max="100" step="5" value="30">
+        </div>
+        <p class="note">Next bullet heals 40 on a hero, 15 on an NPC or soul orb. 9s cooldown.</p>
+      </section>
+      <section class="panel">
+        <h2>Melee Lifesteal <small>VITALITY · 800</small></h2>
+        <div class="seg" id="mType" role="group" aria-label="Melee type used to proc">
+          <button type="button" data-m="heavy" aria-pressed="true">Heavy melee · 8s</button>
+          <button type="button" data-m="light" aria-pressed="false">Light melee · 12s</button>
+        </div>
+        <div class="ctl flat">
+          <label for="mDelay">Seconds without proccing once ready <output id="mDelayOut"></output></label>
+          <input id="mDelay" type="range" min="0" max="30" step="0.5" value="4">
+        </div>
+        <div class="ctl flat">
+          <label for="mNpc">Procs on NPCs <output id="mNpcOut"></output></label>
+          <input id="mNpc" type="range" min="0" max="100" step="5" value="40">
+        </div>
+        <p class="note">Next melee heals 100 on a hero, 30 on an NPC (30% effective). 8s cooldown, 1.5× as long after a light melee proc.</p>
+      </section>
+    </div>
+
+    <div class="stats" id="sStats"></div>
+
+    <section class="panel">
+      <h2>Healing over the fight <small>CUMULATIVE</small></h2>
+      <div class="legend" id="lgSus"></div>
+      <div class="chart"><canvas id="cSus" role="img" aria-label="Total healing over the fight for Restorative Shot and Melee Lifesteal">Healing over time.</canvas></div>
+      <div class="checks"><label><input type="checkbox" id="sBoth"> Show owning both</label></div>
+      <p class="note" id="sNote"></p>
+    </section>
+
+    <section class="panel">
+      <h2>NPC share <small>HEAL PER MINUTE</small></h2>
+      <div class="legend" id="lgNpc"></div>
+      <div class="chart" style="height:260px"><canvas id="cNpc" role="img" aria-label="Healing per minute for each item as the share of procs on NPCs rises">Healing per minute by NPC share.</canvas></div>
+      <p class="note" id="nNote"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Side by side</h2>
+      <div class="tblwrap"><table id="tblSus"></table></div>
+      <p class="note">Healing uses the average heal per proc for your NPC share. It ignores overheal (healing past full HP is wasted), healing reduction and healing amp. Lash rows use the boon level from the Heroes tab's souls slider.</p>
+    </section>
+
+    <div class="sources">
+      <strong>Sources</strong>
+      <ul>
+        <li><a href="https://deadlock.wiki/Restorative_Shot">Restorative Shot, The Deadlock Wiki</a></li>
+        <li><a href="https://deadlock.wiki/Melee_Lifesteal">Melee Lifesteal, The Deadlock Wiki</a> (Jan 30 2026 light melee change)</li>
+        <li><a href="https://www.deadlockmeta.dev/en/mechanics/investment-bonus">Investment bonus, deadlockmeta.dev</a></li>
+      </ul>
+      <p>The Restorative Shot page still lists 500 souls, but every tier 1 item costs 800 now, so this tab uses 800. The wiki's "Enhanced" stats (Lifesteal 2s cooldown) are Street Brawl only and aren't modeled.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const TIERS=[
+ {k:'small',name:'Small Haunt',base:41,gain:.44,hp:129,spawn:120,resp:85,c:'--c-small',ps:'circle',unit:'3 per camp'},
+ {k:'med',name:'Medium Haunt',base:68,gain:.73,hp:322,spawn:300,resp:290,c:'--c-med',ps:'rect',unit:'mixed camps'},
+ {k:'large',name:'Large Haunt',base:181,gain:1.95,hp:1133,spawn:480,resp:335,c:'--c-large',ps:'triangle',unit:'1–3 per camp'},
+ {k:'sinner',name:"Sinner's Sacrifice",base:310,gain:3.35,hp:null,spawn:480,resp:290,c:'--c-sinner',ps:'rectRot',dash:[6,4],unit:'per machine'}];
+const HEROES=[
+ {n:'Paradox',b:34,p:1.30,c:'--c-trooper'},{n:'Abrams',b:32.4,p:.90,c:'--c-med'},
+ {n:'Paige',b:35,p:.52,c:'--c-large'},{n:'Infernus',b:5.5,p:.09,c:'--c-small'}];
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const souls=(t,m)=>t.base+t.gain*m;
+const hp=(t,m)=>t.hp*(1+.021*m);
+const spawns=(t,capS)=>{const a=[];for(let s=t.spawn;s<=capS;s+=t.resp)a.push(s);return a;};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let charts={}, selTier='small';
+
+function legend(id,items){$(id).innerHTML=items.map(i=>`<span><i style="--lc:var(${i.c})"></i>${i.name}${i.dash?' (dashed)':''}</span>`).join('');}
+legend('lgSouls',TIERS);legend('lgHp',TIERS.slice(0,3));legend('lgEff',TIERS.slice(0,3));
+legend('lgBoon',HEROES.map(h=>({name:h.n,c:h.c})));
+
+$('seg').innerHTML=TIERS.map(t=>`<button type="button" data-k="${t.k}" aria-pressed="${t.k===selTier}">${t.name}</button>`).join('');
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selTier=b.dataset.k;
+  [...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===selTier));renderTable();});
+
+function baseOpts(xTitle,yTitle,tipFn,xMax){
+  const ink=css('--muted'),grid=css('--grid');
+  return {responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'nearest',intersect:false},
+   plugins:{legend:{display:false},tooltip:{callbacks:tipFn}},
+   scales:{x:{type:'linear',min:0,max:xMax,title:{display:true,text:xTitle,color:ink},ticks:{color:ink,stepSize:5},grid:{display:false},border:{color:grid}},
+     y:{beginAtZero:true,title:{display:true,text:yTitle,color:ink},ticks:{color:ink},grid:{color:grid},border:{display:false}}}};
+}
+const line=(label,data,c,ps,dash)=>({label,data,borderColor:css(c),backgroundColor:css(c),pointStyle:ps,pointRadius:ps?4:0,pointHoverRadius:6,borderWidth:2,borderDash:dash||[],tension:0});
+function make(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),cfg);}
+
+function render(){
+  const cap=+$('cap').value, capS=cap*60;
+  $('capOut').textContent=cap+':00';
+  const mEl=$('minute');mEl.max=cap;if(+mEl.value>cap)mEl.value=cap;
+  const m=+mEl.value;$('minOut').textContent=fmt(m*60);
+
+  const cards=[{name:'Trooper',v:100+2*m,c:'--c-trooper',h:'per kill'}]
+    .concat(TIERS.map(t=>({name:t.name,v:souls(t,m),c:t.c,h:t.hp?`${Math.round(hp(t,m))} HP`:'melee only'})));
+  $('stats').innerHTML=cards.map(c=>`<div class="stat" style="--sc:var(${c.c})"><div class="k">${c.name}</div><div class="v">${Math.round(c.v)}</div><div class="h">${c.h}</div></div>`).join('');
+
+  const tipS={title:i=>fmt(i[0].parsed.x*60),label:i=>`${i.dataset.label}: ${Math.round(i.parsed.y)} souls`};
+  make('cSouls',{type:'line',data:{datasets:TIERS.map(t=>line(t.name,spawns(t,capS).map(s=>({x:s/60,y:Math.round(souls(t,s/60))})),t.c,t.ps,t.dash))},
+    options:baseOpts('Spawn time (min)','Souls per unit',tipS,cap)});
+  const tipH={title:i=>fmt(i[0].parsed.x*60),label:i=>`${i.dataset.label}: ${Math.round(i.parsed.y)} HP`};
+  make('cHp',{type:'line',data:{datasets:TIERS.slice(0,3).map(t=>line(t.name,spawns(t,capS).map(s=>({x:s/60,y:Math.round(hp(t,s/60))})),t.c,t.ps))},
+    options:baseOpts('Spawn time (min)','Health per unit',tipH,cap)});
+  const tipE={title:i=>fmt(i[0].parsed.x*60),label:i=>`${i.dataset.label}: ${i.parsed.y.toFixed(1)} souls / 100 HP`};
+  const effO=baseOpts('Match time (min)','Souls per 100 HP',tipE,cap);effO.scales.y.beginAtZero=false;
+  make('cEff',{type:'line',data:{datasets:TIERS.slice(0,3).map(t=>{const d=[];for(let x=0;x<=cap;x+=.5)d.push({x,y:+(100*souls(t,x)/hp(t,x)).toFixed(2)});return line(t.name,d,t.c,null);})},options:effO});
+
+  const counts=TIERS.map(t=>spawns(t,capS).length);
+  const ink=css('--muted'),grid=css('--grid');
+  make('cCount',{type:'bar',data:{labels:TIERS.map(t=>t.name.replace(' Haunt','').replace(' Sacrifice','')),datasets:[{data:counts,backgroundColor:TIERS.map(t=>css(t.c)),borderRadius:4,maxBarThickness:28}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>i.parsed.x+' spawns'}}},
+      scales:{x:{beginAtZero:true,ticks:{color:ink,precision:0},grid:{color:grid},border:{display:false}},y:{ticks:{color:ink},grid:{display:false}}}}});
+  $('countNote').textContent=`Through ${cap}:00 at one location of each: ${counts[0]} small, ${counts[1]} medium, ${counts[2]} large and ${counts[3]} Sinner's spawns (${counts.reduce((a,b)=>a+b,0)} total). A small camp holds 3 Haunts, so that is up to ${counts[0]*3} small Haunts.`;
+
+  const tipT={title:i=>fmt(i[0].parsed.x*60),label:i=>`Trooper: ${Math.round(i.parsed.y)} souls`};
+  const td=[];for(let x=0;x<=cap;x+=.5)td.push({x,y:100+2*x});
+  make('cTroop',{type:'line',data:{datasets:[line('Trooper',td,'--c-trooper',null)]},options:baseOpts('Match time (min)','Souls per kill',tipT,cap)});
+
+  renderTable();
+}
+
+function renderTable(){
+  const capS=+$('cap').value*60, t=TIERS.find(x=>x.k===selTier), sp=spawns(t,capS);
+  let tot=0;
+  const rows=sp.map((s,i)=>{const v=souls(t,s/60);tot+=v;return `<tr><td>Spawn ${i+1}</td><td>${fmt(s)}</td><td>${Math.round(v)}</td><td>${t.hp?Math.round(hp(t,s/60)):'—'}</td></tr>`;}).join('');
+  $('tbl').innerHTML=`<thead><tr><th>${t.name}</th><th>Time</th><th>Souls / unit</th><th>Health</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><td>${sp.length} spawns · first ${fmt(t.spawn)}, respawn ${fmt(t.resp)}</td><td></td><td>${Math.round(tot)} total</td><td>${t.unit}</td></tr></tfoot>`;
+}
+
+function renderBoon(){
+  const tip={title:i=>'Boon '+i[0].parsed.x,label:i=>`${i.dataset.label}: ${i.parsed.y.toFixed(2)} per bullet`};
+  const o=baseOpts('Boon level','Bullet damage',tip,35);
+  make('cBoon',{type:'line',data:{datasets:HEROES.map(h=>{const d=[];for(let b=0;b<=35;b++)d.push({x:b,y:+(h.b+h.p*b).toFixed(2)});return line(h.n,d,h.c,null);})},options:o});
+  $('tblBoon').innerHTML=`<thead><tr><th>Hero</th><th>Base</th><th>Per boon</th><th>At boon 35</th><th>Gain</th></tr></thead><tbody>`+
+    HEROES.map(h=>{const e=h.b+h.p*35;return `<tr><td>${h.n}</td><td>${h.b.toFixed(2)}</td><td>+${h.p.toFixed(2)}</td><td>${e.toFixed(2)}</td><td>+${Math.round((e/h.b-1)*100)}%</td></tr>`;}).join('')+'</tbody>';
+}
+
+const LASH={hp:[780,50],bullet:[8.46,.31],light:[50,1.58],heavy:[116,3.67],sp:1.1};
+const BOON_SOULS=[600,800,1100,1500,2000,2600,3200,3800,4500,5200,5900,6600,7400,8200,9000,9800,10700,11600,12500,13400,14400,15500,16700,18000,19500,21200,23100,25200,27500,30000,32700,35600,38700,42000,45500,49200];
+const INVEST=[[800,7],[1600,11],[2400,15],[3200,19],[4800,38],[6400,45],[8000,52],[11200,59],[16000,66],[22400,75],[28800,100]];
+const ITEMS={none:{sp:0,cost:0,name:'No spirit item'},extra:{sp:10,cost:800,name:'Extra Spirit'},improved:{sp:18,cost:1600,name:'Improved Spirit'}};
+let hItem='none', hAxis='boon', view='jungle';
+const boonAt=s=>{let b=0;for(let i=0;i<BOON_SOULS.length;i++)if(s>=BOON_SOULS[i])b=i;return b;};
+const investBonus=v=>{let r=0;for(const [t,b] of INVEST)if(v>=t)r=b;return r;};
+const build=()=>{const it=ITEMS[hItem],other=+$('hOther').value,inv=it.cost+other;return {itemSp:it.sp,inv,invSp:investBonus(inv)};};
+const spAt=(b,withBuild)=>{const x=LASH.sp*b;if(!withBuild)return x;const k=build();return x+k.itemSp+k.invSp;};
+const gs=(d,sp,t3)=>{const m=t3?2.2:1,s=t3?2:1;
+  const pm1=5.5*m+0.04*s*sp, pm2=4.2*m+0.008137*s*sp;
+  return 60+0.791*sp+Math.min(d,25)*pm1+Math.max(0,d-25)*pm2;};
+const ABIL=()=>{const t3=$('gsT3').checked,ft3=$('flogT3').checked,d=+$('hDist').value;return [
+  {n:`Ground Strike (${d}m)`,base:gs(d,0,t3),coef:gs(d,1,t3)-gs(d,0,t3),f:sp=>gs(d,sp,t3),c:'--c-sinner',sc:`0.791 + ${(gs(d,1,t3)-gs(d,0,t3)-0.791).toFixed(2)} from ${d}m`},
+  {n:'Flog',base:65+(ft3?80:0),coef:.85,f:sp=>65+(ft3?80:0)+.85*sp,c:'--c-med',sc:'0.85'},
+  {n:'Death Slam',base:105,coef:.975,f:sp=>105+.975*sp,c:'--c-trooper',sc:'0.975'},
+  {n:'Stomp only',base:60,coef:.791,f:sp=>60+.791*sp,c:'--c-small',sc:'0.791'}];};
+const xFor=b=>hAxis==='boon'?b:(BOON_SOULS[b]-600)/+$('hPace').value;
+const xTitle=()=>hAxis==='boon'?'Boon level':'Minute (at your farm pace)';
+const xTip=x=>{if(hAxis==='boon')return `Boon ${x} · ${BOON_SOULS[x].toLocaleString()} souls`;return 'Minute '+fmt(x*60);};
+
+function renderHeroes(){
+  const souls=+$('hSouls').value,b=boonAt(souls),pace=+$('hPace').value,d=+$('hDist').value;
+  $('hSoulsOut').textContent=`${souls.toLocaleString()} · boon ${b}`;
+  $('hPaceOut').textContent=`${pace}/min · boon ${b} at ~${fmt((souls-600)/pace*60)}`;
+  $('hDistOut').textContent=d+' m';
+  $('hOtherOut').textContent=(+$('hOther').value).toLocaleString()+' souls';
+  const k=build(),spB=LASH.sp*b,spT=spB+k.itemSp+k.invSp;
+  $('spBar').innerHTML=`<span>Boons <b>${spB.toFixed(1)}</b></span><span>${ITEMS[hItem].name} <b>+${k.itemSp}</b></span><span>Investment (${k.inv.toLocaleString()}) <b>+${k.invSp}</b></span><span class="tot">Total <b>${spT.toFixed(1)}</b> spirit</span>`;
+  const st=[['Health',LASH.hp,'--c-large',0],['Bullet damage',LASH.bullet,'--c-med',2],['Light melee',LASH.light,'--c-small',1],['Heavy melee',LASH.heavy,'--c-small',1]]
+    .map(([n,[base,per],c,dp])=>({n,v:(base+per*b).toFixed(dp),h:`base ${base} · +${per}/boon`,c}));
+  st.push({n:'Spirit power',v:spT.toFixed(1),h:`${spB.toFixed(1)} from boons`,c:'--c-sinner'});
+  $('hStats').innerHTML=st.map(s=>`<div class="stat" style="--sc:var(${s.c})"><div class="k">${s.n}</div><div class="v">${s.v}</div><div class="h">${s.h}</div></div>`).join('');
+
+  const B=[...Array(36).keys()];
+  const series=[['Health',LASH.hp,'--c-large',[]],['Bullet damage',LASH.bullet,'--c-med',[6,4]],['Melee (light & heavy)',LASH.light,'--c-small',[2,3]]];
+  legend('lgHero',series.map(s=>({name:s[0],c:s[2]})));
+  const xMax=hAxis==='boon'?35:Math.ceil(xFor(35));
+  const oH=baseOpts(xTitle(),'Gain over base (%)',{title:i=>xTip(i[0].raw.b),label:i=>`${i.dataset.label}: +${Math.round(i.parsed.y)}% (${i.raw.abs})`},xMax);
+  oH.scales.x.ticks.stepSize=5;
+  make('cHero',{type:'line',data:{datasets:series.map(([n,[base,per],c,dash])=>line(n,B.map(b=>({x:+xFor(b).toFixed(2),y:per*b/base*100,b,abs:(base+per*b).toFixed(2)})),c,null,dash))},options:oH});
+
+  const t3=$('gsT3').checked;
+  const vsEl=[...$('gsVs').querySelectorAll('input')].find(x=>x.checked);
+  const res=vsEl?+vsEl.value:0, keep=1-res, vsName=vsEl?vsEl.parentElement.textContent.trim().split(' (')[0].replace('Vs ',''):'';
+  const fl=$('addFlog').checked, flogDmg=sp=>fl?65+($('flogT3').checked?80:0)+.85*sp:0;
+  const gsR=(x,sp)=>(gs(x,sp,t3)+flogDmg(sp))*keep;
+  legend('lgGs',[{name:`Your build (${spT.toFixed(1)} spirit)`,c:'--c-sinner'},{name:`Boons only (${spB.toFixed(1)}), dashed`,c:'--muted'}]);
+  const D=[...Array(61).keys()];
+  const oG=baseOpts('Fall distance (m)',(fl?'Slam + Flog ':'')+(vsEl?`damage to ${vsName} (after resist)`:'damage'),{
+    title:i=>i[0].raw&&i[0].raw.s!==undefined?`${fmt(i[0].raw.s)} spawn`:i[0].parsed.x+' m fall',
+    label:i=>i.raw&&i.raw.s!==undefined?`${i.dataset.label}: ${fl?'slam + Flog':'one-slam'} kill (${Math.round(i.parsed.y)} HP) from ${i.parsed.x.toFixed(1)} m`:`${i.dataset.label}: ${Math.round(i.parsed.y)}`},60);
+  oG.scales.x.ticks.stepSize=10;
+  const mk={label:'Selected',data:[{x:d,y:gsR(d,spT)}],type:'scatter',pointRadius:7,pointHoverRadius:8,backgroundColor:css('--c-sinner'),borderColor:css('--panel'),borderWidth:2};
+  const gsSets=[line('Your build',D.map(x=>({x,y:gsR(x,spT)})),'--c-sinner',null),
+    line('Boons only',D.map(x=>({x,y:gsR(x,spB)})),'--muted',null,[6,4]),mk];
+  let killNote='';
+  if(vsEl){
+    const tier=TIERS[{vsSmall:0,vsMed:1,vsLarge:2}[vsEl.id]], capM=+$('cap').value;
+    const sp=spawns(tier,capM*60).map(s=>({s,h:hp(tier,s/60)}));
+    const solve=(h,spv)=>{if(gsR(0,spv)>=h)return 0;if(gsR(60,spv)<h)return null;let lo=0,hi=60;for(let k=0;k<40;k++){const m=(lo+hi)/2;gsR(m,spv)>=h?hi=m:lo=m;}return hi;};
+    const xs=(spv,label,c)=>{const pts=sp.map(o=>{const x=solve(o.h,spv);return x===null?null:{x,y:o.h,s:o.s};}).filter(Boolean);
+      return {pts,ds:{label,data:pts,type:'scatter',pointStyle:'crossRot',pointRadius:7,pointHoverRadius:9,borderWidth:2.5,borderColor:css(c),backgroundColor:css(c)}};};
+    const mine=xs(spT,'Your build','--c-sinner'), boon=xs(spB,'Boons only','--muted');
+    gsSets.push(mine.ds,boon.ds);
+    const miss=sp.length-mine.pts.length;
+    killNote=` Each x marks the fall distance where ${fl?'a slam plus Flog':'one slam'} kills a ${vsName} at a spawn's health (${sp.length} spawns through ${capM}:00, from ${Math.round(sp[0].h)} to ${Math.round(sp[sp.length-1].h)} HP). With your build you kill ${mine.pts.length} of them within 60m${miss?`; ${miss} need more than 60m`:''}. Boons only: ${boon.pts.length}.`;
+  }
+  make('cGs',{type:'line',data:{datasets:gsSets},options:oG});
+  const raw=gs(d,spT,t3)+flogDmg(spT),now=gsR(d,spT),base0=gsR(d,spB);
+  const pm=(fl?`Includes Flog: +${Math.round(flogDmg(spT))} with your build, +${Math.round(flogDmg(spB))} on boons alone (before resist). `:'')+`Damage per meter is ${(5.5*(t3?2.2:1)+0.04*(t3?2:1)*spT).toFixed(1)} up to 25m and ${(4.2*(t3?2.2:1)+0.008137*(t3?2:1)*spT).toFixed(1)} beyond, on top of ${Math.round(60+0.791*spT)} stomp damage (before resist).`;
+  $('gsNote').textContent=vsEl
+    ? `At ${d}m vs a ${vsName}: ${Math.round(raw)} raw × ${Math.round(keep*100)}% = ${Math.round(now)} damage with your build, ${Math.round(base0)} on boons alone (+${Math.round(now-base0)} from spirit items). ${pm}${killNote}`
+    : `At ${d}m: ${Math.round(now)} damage with your build, ${Math.round(base0)} on boons alone (+${Math.round(now-base0)} from spirit items). ${pm}`;
+
+  const ab=ABIL();
+  legend('lgAb',ab.map(a=>({name:a.n,c:a.c})));
+  const oA=baseOpts(xTitle(),'Damage',{title:i=>xTip(i[0].raw.b)+` · ${i[0].raw.sp.toFixed(1)} spirit`,label:i=>`${i.dataset.label}: ${Math.round(i.parsed.y)}`},xMax);
+  make('cAb',{type:'line',data:{datasets:ab.map(a=>line(a.n,B.map(bb=>{const sp=spAt(bb,true);return {x:+xFor(bb).toFixed(2),y:a.f(sp),b:bb,sp};}),a.c,null))},options:oA});
+  $('tblAb').innerHTML=`<thead><tr><th>Ability</th><th>Base</th><th>Per spirit</th><th>Boons only</th><th>Your build</th><th>Build adds</th></tr></thead><tbody>`+
+    ab.map(a=>`<tr><td>${a.n}</td><td>${Math.round(a.base)}</td><td>×${a.coef.toFixed(3)}</td><td>${Math.round(a.f(spB))}</td><td>${Math.round(a.f(spT))}</td><td>+${Math.round(a.f(spT)-a.f(spB))}</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td colspan="6">At boon ${b}. Per spirit = damage gained for each point of spirit power.</td></tr></tfoot>`;
+}
+
+function setSeg(el,attr,val){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset[attr]===val));}
+$('spiritSeg').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;hItem=t.dataset.item;setSeg($('spiritSeg'),'item',hItem);renderHeroes();});
+document.querySelector('.axisSeg').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;hAxis=t.dataset.axis;setSeg(document.querySelector('.axisSeg'),'axis',hAxis);renderHeroes();});
+['hSouls','hPace','hDist','hOther','gsT3','flogT3','addFlog'].forEach(id=>$(id).addEventListener('input',renderHeroes));
+$('gsVs').addEventListener('change',e=>{const t=e.target;if(t.checked)$('gsVs').querySelectorAll('input').forEach(x=>{if(x!==t)x.checked=false;});renderHeroes();});
+
+const RESTO={n:'Restorative Shot',cd:9,hero:40,npc:15,c:'--c-small'};
+const MLS={n:'Melee Lifesteal',cd:8,hero:100,npc:30,c:'--c-med'};
+let mType='heavy';
+const perProc=(it,n)=>it.hero*(1-n)+it.npc*n;
+const procTimes=(cd,d,T)=>{const a=[];for(let t=d;t<=T+1e-9;t+=cd+d)a.push(t);return a;};
+const stepPts=(times,h,T)=>{const p=[{x:0,y:0}];times.forEach((t,i)=>p.push({x:t,y:i*h},{x:t,y:(i+1)*h}));p.push({x:T,y:times.length*h});return p;};
+
+function renderSustain(){
+  const T=+$('sWin').value, rn=+$('rNpc').value/100, mn=+$('mNpc').value/100;
+  const R={...RESTO,d:+$('rDelay').value,h:perProc(RESTO,rn)};
+  const M={...MLS,cd:mType==='light'?MLS.cd*1.5:MLS.cd,d:+$('mDelay').value,h:perProc(MLS,mn)};
+  [R,M].forEach(o=>{o.t=procTimes(o.cd,o.d,T);o.tot=o.t.length*o.h;o.pm=60*o.h/(o.cd+o.d);o.up=o.cd/(o.cd+o.d);});
+  $('sWinOut').textContent=fmt(T);
+  $('rDelayOut').textContent=`${R.d}s · ${Math.round(R.up*100)}% uptime`;
+  $('mDelayOut').textContent=`${M.d}s · ${Math.round(M.up*100)}% uptime`;
+  $('rNpcOut').textContent=`${Math.round(rn*100)}% · ${R.h.toFixed(1)} HP avg`;
+  $('mNpcOut').textContent=`${Math.round(mn*100)}% · ${M.h.toFixed(1)} HP avg`;
+  const win=R.pm>=M.pm?R:M, lose=win===R?M:R;
+  const cards=[
+    {n:R.n,v:Math.round(R.pm),h:`HP/min · ${R.t.length} procs, ${Math.round(R.tot)} in ${fmt(T)}`,c:R.c},
+    {n:M.n,v:Math.round(M.pm),h:`HP/min · ${M.t.length} procs, ${Math.round(M.tot)} in ${fmt(T)}`,c:M.c},
+    {n:'Both items',v:Math.round(R.pm+M.pm),h:`HP/min · ${Math.round(R.tot+M.tot)} in ${fmt(T)}`,c:'--c-large'},
+    {n:'Ahead',v:lose.pm>0?(win.pm/lose.pm).toFixed(2)+'×':'—',h:`${win.n} by ${Math.round(win.pm-lose.pm)} HP/min`,c:win.c}];
+  $('sStats').innerHTML=cards.map(c=>`<div class="stat" style="--sc:var(${c.c})"><div class="k">${c.n}</div><div class="v">${c.v}</div><div class="h">${c.h}</div></div>`).join('');
+
+  const sets=[line(R.n,stepPts(R.t,R.h,T),R.c,null),line(M.n,stepPts(M.t,M.h,T),M.c,null)];
+  const lg=[{name:R.n,c:R.c},{name:M.n,c:M.c}];
+  if($('sBoth').checked){
+    const ev=[...R.t.map(t=>[t,R.h]),...M.t.map(t=>[t,M.h])].sort((a,b)=>a[0]-b[0]);
+    let y=0;const p=[{x:0,y:0}];ev.forEach(([t,h])=>{p.push({x:t,y});y+=h;p.push({x:t,y});});p.push({x:T,y});
+    sets.push(line('Both items',p,'--c-large',null,[6,4]));lg.push({name:'Both items (dashed)',c:'--c-large'});}
+  legend('lgSus',lg);
+  const oS=baseOpts('Seconds into the fight','Total healing (HP)',{title:i=>(Math.round(i[0].parsed.x*10)/10)+'s',label:i=>`${i.dataset.label}: ${Math.round(i.parsed.y)} HP`},T);
+  oS.scales.x.ticks.stepSize=T>90?30:10;
+  make('cSus',{type:'line',data:{datasets:sets},options:oS});
+
+  const tie=60*M.h/R.pm-M.cd;
+  $('sNote').textContent=`Each item is ready at the start. Restorative Shot lands every ${(R.cd+R.d).toFixed(1)}s and Melee Lifesteal every ${(M.cd+M.d).toFixed(1)}s. `+
+    (tie<0?`With these NPC shares, Melee Lifesteal can't match Restorative Shot even with no time between procs.`
+      :`With these NPC shares, Melee Lifesteal can go up to ${tie.toFixed(1)}s without proccing and still match Restorative Shot's ${Math.round(R.pm)} HP/min.`);
+
+  const N=[...Array(21).keys()].map(k=>k*5);
+  const pmAt=(o,base,n)=>60*perProc(base,n)/(o.cd+o.d);
+  const dot=(o,n,label)=>({label,data:[{x:n*100,y:o.pm}],type:'scatter',pointRadius:7,pointHoverRadius:8,backgroundColor:css(o.c),borderColor:css('--panel'),borderWidth:2});
+  legend('lgNpc',[{name:R.n,c:R.c},{name:M.n,c:M.c}]);
+  const oN=baseOpts('Procs landing on NPCs (%)','Healing per minute',{title:i=>Math.round(i[0].parsed.x)+'% on NPCs',label:i=>`${i.dataset.label}: ${Math.round(i.parsed.y)} HP/min`},100);
+  oN.scales.x.ticks.stepSize=20;
+  make('cNpc',{type:'line',data:{datasets:[line(R.n,N.map(x=>({x,y:pmAt(R,RESTO,x/100)})),R.c,null),line(M.n,N.map(x=>({x,y:pmAt(M,MLS,x/100)})),M.c,null),dot(R,rn,R.n+' (your setting)'),dot(M,mn,M.n+' (your setting)')]},options:oN});
+  const aR=pmAt(R,RESTO,0),sR=pmAt(R,RESTO,1)-aR,aM=pmAt(M,MLS,0),sM=pmAt(M,MLS,1)-aM;
+  const nx=sR!==sM?(aM-aR)/(sR-sM):null;
+  $('nNote').textContent=`Dots mark your two settings. `+(nx!==null&&nx>0&&nx<1
+    ?`If both items hit NPCs at the same rate, Melee Lifesteal heals more below ${Math.round(nx*100)}% NPC procs and Restorative Shot heals more above it.`
+    :`At your timing, ${aM>aR?M.n:R.n} heals more at every NPC share, as long as both share the same rate.`)+` NPC procs cost Lifesteal 70 HP each but Restorative Shot only 25.`;
+
+  const b=boonAt(+$('hSouls').value), heavy=LASH.heavy[0]+LASH.heavy[1]*b, bul=LASH.bullet[0]+LASH.bullet[1]*b;
+  const rows=[['Cost','800 souls','800 souls'],['Category','Weapon','Vitality'],['Cooldown','9s','8s (12s after a light melee proc)'],
+    ['Heal on a hero','40','100'],['Heal on an NPC','15 (soul orbs count)','30 (30% effective)'],['Item stats','+100 bullet shield','+12% melee damage'],
+    ['As your first item of its type','+9% weapon damage (investment)','+9% base health (investment)'],
+    [`Lash at boon ${b}`,`Bullet ${bul.toFixed(2)} → ${(bul*1.09).toFixed(2)}`,`Heavy melee ${Math.round(heavy)} → ${Math.round(heavy*1.12)}, about +${Math.round(LASH.hp[0]*.09)} HP`],
+    ['Your settings',`${Math.round(R.pm)} HP/min, ${Math.round(R.up*100)}% uptime`,`${Math.round(M.pm)} HP/min, ${Math.round(M.up*100)}% uptime`]];
+  $('tblSus').innerHTML=`<thead><tr><th></th><th>Restorative Shot</th><th>Melee Lifesteal</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</tbody>';
+}
+['sWin','rDelay','rNpc','mDelay','mNpc','sBoth'].forEach(id=>$(id).addEventListener('input',renderSustain));
+$('mType').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;mType=t.dataset.m;setSeg($('mType'),'m',mType);renderSustain();});
+
+function show(v){view=['heroes','sustain'].includes(v)?v:'jungle';
+  ['jungle','heroes','sustain'].forEach(k=>$('view-'+k).hidden=view!==k);
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===view));
+  try{history.replaceState(null,'','#'+view);}catch(e){}
+  renderAll();}
+document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(t)show(t.dataset.view);});
+
+function renderAll(){if(view==='jungle'){render();renderBoon();}else if(view==='sustain')renderSustain();else renderHeroes();}
+$('cap').addEventListener('input',render);
+$('minute').addEventListener('input',()=>{const m=+$('minute').value;$('minOut').textContent=fmt(m*60);
+  const cards=[{name:'Trooper',v:100+2*m,c:'--c-trooper',h:'per kill'}].concat(TIERS.map(t=>({name:t.name,v:souls(t,m),c:t.c,h:t.hp?`${Math.round(hp(t,m))} HP`:'melee only'})));
+  $('stats').innerHTML=cards.map(c=>`<div class="stat" style="--sc:var(${c.c})"><div class="k">${c.name}</div><div class="v">${Math.round(c.v)}</div><div class="h">${c.h}</div></div>`).join('');});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',renderAll);}catch(e){}
+new MutationObserver(renderAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+show(location.hash.replace('#',''));
+</script>
+
+</body></html>

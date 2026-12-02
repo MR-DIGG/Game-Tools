@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon Sleep Cooking Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6f0;--card:#fff;--ink:#3a2e2a;--mute:#8a7a73;--accent:#f4785a;--accent2:#ffd9cc;--ok:#3cb371;--okbg:#e5f6ec;--warn:#e0a020;--warnbg:#fdf3dc;--bad:#d9534f;--badbg:#fbe5e4;--line:#f0e2da}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px 14px 60px;max-width:760px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:13px;margin-bottom:14px}
+.panel{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 0 var(--line);margin-bottom:14px}
+.panel h2{font-size:15px;margin:0 0 10px}
+.ctl{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);gap:10px}
+.ctl:first-of-type{border-top:0}
+.ctl small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:32px;height:32px;border-radius:50%;border:0;background:var(--accent2);color:var(--accent);font-size:18px;font-weight:800;cursor:pointer}
+.step span{min-width:18px;text-align:center;font-weight:800}
+.toggle{position:relative;width:48px;height:28px;border-radius:14px;background:#ddd;border:0;cursor:pointer;transition:.2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{left:23px}
+input[type=number]{width:70px;padding:6px;border-radius:10px;border:1px solid var(--line);font:inherit;font-weight:800;text-align:center}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{flex:1;padding:10px 6px;border-radius:12px;border:0;background:var(--card);font:inherit;font-weight:800;color:var(--mute);cursor:pointer;box-shadow:0 2px 0 var(--line);min-width:90px}
+.tabs button.on{background:var(--accent);color:#fff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13px}
+.chipbtn{padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--mute)}
+.chipbtn.on{border-color:var(--accent);color:var(--accent);background:#fff1ec}
+.rcp{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 0 var(--line);border-left:6px solid var(--line)}
+.rcp.fit{border-left-color:var(--ok)}
+.rcp.nofit{border-left-color:var(--bad)}
+.rcp.block{border-left-color:#bbb;opacity:.75}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;margin-right:8px;flex-shrink:0}
+.name{font-weight:800;font-size:15px;display:flex;align-items:center}
+.str{font-weight:800;color:var(--accent);white-space:nowrap}
+.badges{margin:6px 0 4px 0;display:flex;gap:6px;flex-wrap:wrap}
+.b{font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px}
+.b.made{background:#eae4ff;color:#6a4fc9}
+.b.ok{background:var(--okbg);color:var(--ok)}
+.b.bad{background:var(--badbg);color:var(--bad)}
+.b.gray{background:#eee;color:#777}
+.b.skill{background:#fff1ec;color:var(--accent)}
+.ings{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0 0}
+.ing{font-size:12.5px;padding:6px 8px;border-radius:10px;background:#faf5f2}
+.ing b{display:block}
+.ing span{color:var(--mute)}
+.ing.miss{background:var(--badbg)}
+.ing.miss span{color:var(--bad);font-weight:700}
+.ing.weak{background:var(--warnbg)}
+.ing.weak span{color:#a6740c;font-weight:700}
+.ing.sk{outline:2px solid var(--accent2)}
+.rq{display:block;font-style:normal;font-weight:800;font-size:11.5px;margin-top:2px}.rq.ok{color:var(--ok)}.rq.mid{color:#a6740c}.rq.low{color:var(--bad)}
+.potline{margin:8px 0 0 0;font-size:12.5px;color:var(--mute)}
+.potline b{color:var(--ink)}
+.roster{display:grid;grid-template-columns:1fr;gap:6px}
+.rrow{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.rrow:first-child{border-top:0}
+.rrow .ingn{font-weight:800;min-width:120px}
+.rrow .who{text-align:right;color:var(--mute)}
+.rrow .who b{color:var(--ink)}
+.rrow.miss .who{color:var(--bad);font-weight:700}
+.rrow.weak .who{color:#a6740c}
+.note{font-size:12px;color:var(--mute);line-height:1.5}
+.note p{margin:6px 0}
+details summary{cursor:pointer;font-weight:800;font-size:15px}
+.sumpot{font-size:28px;font-weight:800;color:var(--accent)}
+
+.rcp.cat-Curry{background:#fff5e8}.rcp.cat-Salad{background:#eef8ea}.rcp.cat-Dessert{background:#fdeef6}
+.rcp .ing{background:rgba(255,255,255,.7)}
+.b.catb-Curry{background:#f6a23a;color:#fff}.b.catb-Salad{background:#5bb85d;color:#fff}.b.catb-Dessert{background:#e86aa6;color:#fff}
+.tabs button.tc-Curry{color:#d9821c}.tabs button.tc-Salad{color:#3f9a42}.tabs button.tc-Dessert{color:#d14f8e}
+.tabs button.tc-Curry.on{background:#f6a23a;color:#fff}.tabs button.tc-Salad.on{background:#5bb85d;color:#fff}.tabs button.tc-Dessert.on{background:#e86aa6;color:#fff}
+
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button{flex:1;padding:9px 4px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.seg button.tc-Curry.on{background:#f6a23a;border-color:#f6a23a}.seg button.tc-Salad.on{background:#5bb85d;border-color:#5bb85d}.seg button.tc-Dessert.on{background:#e86aa6;border-color:#e86aa6}
+.wsel{display:flex;gap:6px}
+.wsel select{flex:1;min-width:0;padding:9px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:#fff;color:var(--ink)}
+.wsum{display:flex;gap:8px;margin-bottom:10px}
+.wsum div{flex:1;background:#faf5f2;border-radius:12px;padding:10px;text-align:center}
+.wsum b{display:block;font-size:20px;color:var(--accent)}
+.wsum span{font-size:11.5px;color:var(--mute);font-weight:700}
+.wt{width:100%;border-collapse:collapse;font-size:12.5px}
+.wt td,.wt th{padding:6px 4px;border-top:1px solid var(--line);text-align:right}
+.wt th{color:var(--mute);font-weight:800;font-size:11.5px}
+.wt td:first-child,.wt th:first-child{text-align:left}
+.bar{height:6px;border-radius:3px;background:#eee;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%}
+.tm{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px 8px;margin:2px 2px 0 0;font-weight:800;color:var(--ink)}
+</style>
+</head>
+<body>
+<h1>🍳 Snorlax Cooking Planner</h1>
+<div class="sub">Ian's team · top dishes from Serebii · all dishes at recipe Lv.55 · 🍛 curries · 🥗 salads · 🍰 desserts</div>
+
+<div class="panel">
+  <h2>Pot</h2>
+  <div class="ctl"><div>Base pot size</div><input id="base" type="number" value="72" min="1"></div>
+  <div class="ctl"><div>Ticket (×1.5 base)<small>Assumes it multiplies the base pot only</small></div><button class="toggle" id="ticket"></button></div>
+  <div class="ctl"><div>Jesus (Luxray) skill procs<small>+31 each · only on recipes that use Snoozy Tomato</small></div><div class="step"><button data-s="jesus" data-d="-1">−</button><span id="jesusN">0</span><button data-s="jesus" data-d="1">+</button></div></div>
+  <div class="ctl"><div>French Fry (Meowscarada) skill procs<small>+31 each · only on recipes that use Soft Potato</small></div><div class="step"><button data-s="ff" data-d="-1">−</button><span id="ffN">0</span><button data-s="ff" data-d="1">+</button></div></div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button data-c="all" class="on">All</button>
+  <button data-c="Curry" class="tc-Curry">🍛 Curries</button>
+  <button data-c="Salad" class="tc-Salad">🥗 Salads</button>
+  <button data-c="Dessert" class="tc-Dessert">🍰 Desserts</button>
+</div>
+<div class="filters">
+  <button class="chipbtn" id="fFit">Fits pot now</button>
+  <button class="chipbtn" id="fMade">Made before</button>
+  <button class="chipbtn" id="fHave">Have all ingredients</button>
+  <button class="chipbtn" id="fSort">Sort: by type</button>
+</div>
+<div id="list"></div>
+
+
+<div class="panel" id="week">
+  <h2>📅 Week planner</h2>
+  <div class="note"><p>Team = 4 ingredient helpers + your healer. 21 meals a week; only the helpers on the team produce. Pot skills only count while Jesus or French Fry is on the team.</p></div>
+  <div class="seg" id="wCat"><button data-v="Curry" class="tc-Curry">🍛 Curry</button><button data-v="Salad" class="tc-Salad">🥗 Salad</button><button data-v="Dessert" class="tc-Dessert">🍰 Dessert</button></div>
+  <div class="seg" id="wMode"><button data-v="mono">Mono plan</button><button data-v="dual">Dual plan</button></div>
+  <div class="seg" id="wSw"><button data-v="1">Max 1 swap</button><button data-v="2">Max 2</button><button data-v="3">Max 3</button><button data-v="4">Max 4</button></div>
+  <div class="wsel"><select id="wA"></select><select id="wB"></select></div>
+  <button class="chipbtn" id="wBest" style="width:100%;margin:6px 0 10px">✨ Pick the best for me</button>
+  <div id="wOut"></div>
+</div>
+<div class="panel">
+  <details>
+  <summary>Ingredient roster</summary>
+  <div class="note"><p>One helper per ingredient, with estimated daily output (rough: assumes average energy, no natures or subskills). Amber = reduced or no designated helper.</p></div>
+  <div class="roster" id="roster"></div>
+  </details>
+</div>
+
+<div class="panel note">
+  <details>
+  <summary style="color:var(--ink)">Notes & sources</summary>
+  <p><b>Skill rule:</b> a helper's +31 pot skill only counts if that helper is on the team for the recipe, which means the recipe has to use its ingredient. Jesus covers Snoozy Tomato and French Fry covers Soft Potato.</p>
+  <p><b>Reduced helpers:</b> Mario (Quaquaval) has Large Leek in slot 2 and Fast King (Slowking) has Slowpoke Tail in slot 2, so neither can run mono on those. Blaster (Lv.61) runs Milk in slots 1 and 3 with Soothing Cacao in slot 2, so cacao only comes as side output from Blaster and Fast King.</p>
+  <p><b>Strengths</b> assume recipe Lv.55 (2.71× base, from Serebii's dish level tables). Base Lv.1 values are shown underneath.</p>
+  <p>Sources: <a href="https://www.serebii.net/pokemonsleep/dishes.shtml">Serebii Dishes</a> · <a href="https://bulbapedia.bulbagarden.net/wiki/Cooking_(Sleep)">Bulbapedia Cooking (Sleep)</a> · <a href="https://www.pokebip.com/page/jeux-video/pokemon-sleep/liste-pokemon">Pokébip Pokémon list</a></p>
+  </details>
+</div>
+
+<script>
+const TEAM={
+ "Snoozy Tomato":{who:"Jesus",sp:"Luxray",lv:51,out:"~56/day",skill:"jesus"},
+ "Pure Oil":{who:"Slippy",sp:"Toxicroak",lv:42,out:"~44/day"},
+ "Bean Sausage":{who:"Saucer",sp:"Charizard",lv:36,out:"~61/day"},
+ "Greengrass Soybeans":{who:"Bean Man",sp:"Golem",lv:50,out:"~61/day"},
+ "Fancy Egg":{who:"Eggbert",sp:"Blissey",lv:31,out:"~49/day"},
+ "Honey":{who:"Sugar, Sugar",sp:"Venusaur",lv:41,out:"~62/day"},
+ "Warming Ginger":{who:"Moana",sp:"Kangaskhan",lv:30,out:"~54/day"},
+ "Moomoo Milk":{who:"Blaster",sp:"Blastoise",lv:61,out:"~58/day"},
+ "Fiery Herb":{who:"Elizabeth",sp:"Gengar",lv:34,out:"~49/day"},
+ "Glossy Avocado":{who:"Mr. Green",sp:"Flygon",lv:43,out:"~42/day"},
+ "Soothing Cacao":{who:"No one designated",sp:"side output: Blaster ~19 + Fast King ~4.5",out:"~24/day",weak:"no designated helper"},
+ "Tasty Mushroom":{who:"Paul",sp:"Quagsire",lv:31,out:"~36/day"},
+ "Soft Potato":{who:"French Fry",sp:"Meowscarada",lv:53,out:"~49/day",skill:"ff"},
+ "Fancy Apple":{who:"Crumble",sp:"Dedenne",lv:31,out:"~20/day"},
+ "Plump Pumpkin":{who:"Pumpupthejam",sp:"Gourgeist",lv:33,out:"~26/day"},
+ "Greengrass Corn":{who:"Gudenuf",sp:"Bewear",lv:31,out:"~53/day"},
+ "Rousing Coffee":{who:"Surge",sp:"Vikavolt",lv:37,out:"~45/day"},
+ "Large Leek":{who:"Mario",sp:"Quaquaval",lv:30,out:"~16/day",weak:"slot 2, reduced"},
+ "Slowpoke Tail":{who:"Fast King",sp:"Slowking",lv:32,out:"~4.5/day",weak:"slot 2, reduced"},
+ "Snackable Nuts":{missing:true}
+};
+const OTHERS={};
+const R=[
+ {c:"Curry",n:"\"Bounce\" Curry Udon",s:25539,i:[["Warming Ginger",39],["Tasty Mushroom",31],["Fiery Herb",22],["Bean Sausage",20]]},
+ {c:"Curry",n:"Overgrow Avocado Gratin",s:24802,made:1,i:[["Glossy Avocado",22],["Soft Potato",20],["Moomoo Milk",41],["Pure Oil",32]]},
+ {c:"Curry",n:"\"Cut\" Sukiyaki Curry",s:20655,i:[["Large Leek",27],["Bean Sausage",26],["Honey",26],["Fancy Egg",22]]},
+ {c:"Curry",n:"\"Hidden Power\" Perk-Up Stew",s:19061,made:1,i:[["Greengrass Soybeans",28],["Snoozy Tomato",25],["Tasty Mushroom",23],["Rousing Coffee",16]]},
+ {c:"Curry",n:"\"Role Play\" Pumpkaboo Stew",s:15621,i:[["Plump Pumpkin",10],["Bean Sausage",16],["Soft Potato",18],["Tasty Mushroom",25]]},
+ {c:"Curry",n:"\"Inferno\" Corn Keema Curry",s:13690,i:[["Fiery Herb",27],["Bean Sausage",24],["Greengrass Corn",14],["Warming Ginger",12]]},
+ {c:"Salad",n:"\"Grass Knot\" Salad Wrap",s:26350,i:[["Snackable Nuts",30],["Glossy Avocado",22],["Warming Ginger",36],["Snoozy Tomato",33]]},
+ {c:"Salad",n:"\"Scald\" Chunky Salad",s:25356,i:[["Plump Pumpkin",20],["Soft Potato",30],["Greengrass Corn",18],["Tasty Mushroom",27]]},
+ {c:"Salad",n:"\"Bulldoze\" Guacamole and Chips",s:25162,made:1,i:[["Glossy Avocado",28],["Greengrass Corn",25],["Fiery Herb",30],["Greengrass Soybeans",22]]},
+ {c:"Salad",n:"\"Defiant\" Coffee-Dressed Salad",s:20218,made:1,i:[["Rousing Coffee",28],["Bean Sausage",28],["Pure Oil",22],["Soft Potato",22]]},
+ {c:"Salad",n:"\"Apple Acid\" Yogurt-Dressed Salad",s:19293,i:[["Fancy Egg",35],["Fancy Apple",28],["Snoozy Tomato",23],["Moomoo Milk",18]]},
+ {c:"Salad",n:"\"Petal Blizzard\" Layered Salad",s:11881,i:[["Fancy Egg",25],["Pure Oil",17],["Soft Potato",15],["Bean Sausage",12]]},
+ {c:"Dessert",n:"\"Honey Gather\" Chocolate Waffles",s:25484,made:1,i:[["Honey",38],["Greengrass Corn",28],["Pure Oil",28],["Soothing Cacao",21]]},
+ {c:"Dessert",n:"\"Scary Face\" Pancakes",s:24354,i:[["Plump Pumpkin",18],["Fancy Egg",24],["Honey",32],["Snoozy Tomato",29]]},
+ {c:"Dessert",n:"Clodsire Éclair",s:20885,made:1,i:[["Soothing Cacao",30],["Moomoo Milk",26],["Rousing Coffee",24],["Honey",22]]},
+ {c:"Dessert",n:"Slowpoke Tail Roll Cake",s:19846,i:[["Snackable Nuts",26],["Slowpoke Tail",10],["Greengrass Soybeans",22],["Fancy Egg",33]]},
+ {c:"Dessert",n:"\"Zing Zap\" Spiced Cola",s:17494,i:[["Fancy Apple",35],["Warming Ginger",20],["Large Leek",20],["Rousing Coffee",12]]},
+ {c:"Dessert",n:"\"Flower Gift\" Macarons",s:13834,i:[["Soothing Cacao",25],["Fancy Egg",25],["Honey",17],["Moomoo Milk",10]]}
+];
+// All dishes assumed at recipe Lv.55: Serebii level tables give Lv.55 = 2.71 × Lv.1 for every dish checked
+const LV55=2.71;
+R.forEach((r,k)=>{r.idx=k+1;r.tot=r.i.reduce((a,b)=>a+b[1],0);r.s1=r.s;r.s=Math.round(r.s*LV55)});
+
+const st={jesus:0,ff:0,ticket:false,cat:"all",fit:false,made:false,have:false,sort:"index"};
+function load(){try{const s=JSON.parse(localStorage.getItem("sleepPlan")||"{}");Object.assign(st,s);if(s.base)document.getElementById("base").value=s.base}catch(e){}}
+function save(){try{localStorage.setItem("sleepPlan",JSON.stringify({...st,base:+document.getElementById("base").value}))}catch(e){}}
+
+function pot(r){
+  const base=+document.getElementById("base").value||0;
+  let p=st.ticket?Math.floor(base*1.5):base, sk=[];
+  const ings=r.i.map(x=>x[0]);
+  if(ings.includes("Snoozy Tomato")&&st.jesus){p+=31*st.jesus;sk.push(`Jesus +${31*st.jesus}`)}
+  if(ings.includes("Soft Potato")&&st.ff){p+=31*st.ff;sk.push(`French Fry +${31*st.ff}`)}
+  return {p,sk};
+}
+function needs(r){
+  // cheapest way to fit, given skill eligibility
+  const base=+document.getElementById("base").value||0;
+  const ings=r.i.map(x=>x[0]);
+  const helpers=[];if(ings.includes("Snoozy Tomato"))helpers.push("Jesus");if(ings.includes("Soft Potato"))helpers.push("French Fry");
+  const opts=[];
+  for(const t of [false,true]){
+    const b=t?Math.floor(base*1.5):base;
+    if(b>=r.tot){opts.push(t?"ticket":"base pot");continue}
+    if(!helpers.length)continue;
+    const n=Math.ceil((r.tot-b)/31);
+    opts.push((t?"ticket + ":"")+`${n} skill proc${n>1?"s":""} (${helpers.join(" or ")})`);
+  }
+  if(!opts.length)return "won't fit: no skill helper on this team and ticket isn't enough";
+  if(opts[0]==="base pot")return "fits base pot";
+  return "needs "+opts.join(", or ");
+}
+function blocked(r){return r.i.some(x=>TEAM[x[0]].missing)}
+function render(){
+  document.getElementById("jesusN").textContent=st.jesus;
+  document.getElementById("ffN").textContent=st.ff;
+  document.getElementById("ticket").classList.toggle("on",st.ticket);
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.c===st.cat));
+  fFit.classList.toggle("on",st.fit);fMade.classList.toggle("on",st.made);fHave.classList.toggle("on",st.have);
+  fSort.textContent="Sort: "+(st.sort==="index"?"by type":"strength");
+  let rs=R.filter(r=>st.cat==="all"||r.c===st.cat);
+  if(st.made)rs=rs.filter(r=>r.made);
+  if(st.have)rs=rs.filter(r=>!blocked(r));
+  if(st.fit)rs=rs.filter(r=>!blocked(r)&&pot(r).p>=r.tot);
+  if(st.sort==="strength")rs=[...rs].sort((a,b)=>b.s-a.s);
+  const L=document.getElementById("list");
+  if(!rs.length){L.innerHTML='<div class="panel note">Nothing matches these filters.</div>';return}
+  L.innerHTML=rs.map(r=>{
+    const {p,sk}=pot(r), bl=blocked(r), fit=!bl&&p>=r.tot;
+    const cls=bl?"block":fit?"fit":"nofit";
+    const ings=r.i.map(([n,q])=>{
+      const t=TEAM[n]; let c="ing", w;
+      if(t.missing){c+=" miss";w="nobody"}
+      else{w=`${t.who} · ${t.out}`;if(t.weak){c+=" weak"}if(t.skill)c+=" sk"}
+      const pd=t.missing?0:parseFloat(t.out.slice(1))/q;
+      const rc=pd<1?"rq low":pd<1.5?"rq mid":"rq ok";
+      return `<div class="${c}"><b>${n} ×${q}</b><span>${w}</span><em class="${rc}">${pd.toFixed(1)} recipes/day</em></div>`}).join("");
+    const bott=bl?0:Math.min(...r.i.map(([n,q])=>parseFloat(TEAM[n].out.slice(1))/q));
+    const bn=bl?"":r.i.map(([n,q])=>[n,parseFloat(TEAM[n].out.slice(1))/q]).sort((a,b)=>a[1]-b[1])[0][0];
+    const helpers=[];if(r.i.some(x=>x[0]==="Snoozy Tomato"))helpers.push("Jesus");if(r.i.some(x=>x[0]==="Soft Potato"))helpers.push("French Fry");
+    return `<div class="rcp ${cls} cat-${r.c}">
+      <div class="top"><div class="name">${r.n}</div><div class="str">${r.s.toLocaleString()}<small style="display:block;font-size:10.5px;color:var(--mute);text-align:right">Lv.55 · base ${r.s1.toLocaleString()}</small></div></div>
+      <div class="badges">
+        <span class="b catb-${r.c}">${r.c==="Dessert"?"Dessert / Drink":r.c}</span>
+        ${r.made?'<span class="b made">Made before</span>':''}
+        ${bl?'<span class="b gray">Missing ingredient</span>':fit?'<span class="b ok">Fits</span>':'<span class="b bad">Too big</span>'}
+        ${helpers.length?`<span class="b skill">Skill: ${helpers.join(" + ")}</span>`:'<span class="b gray">No skill helpers</span>'}
+      </div>
+      <div class="ings">${ings}</div>
+      <div class="potline">${bl?"":`Makeable about <b>${bott.toFixed(1)}×/day</b> · bottleneck: <b>${bn}</b><br>`}Needs <b>${r.tot}</b> · your pot for this team <b>${p}</b>${sk.length?" ("+sk.join(", ")+")":""}<br>${bl?"Can't be made: no one gathers Snackable Nuts":needs(r)}</div>
+    </div>`}).join("");
+  save();
+  if(typeof wRender==="function"&&document.getElementById("wOut"))wRender();
+}
+function roster(){
+  document.getElementById("roster").innerHTML=Object.entries(TEAM).map(([n,t])=>{
+    if(t.missing)return `<div class="rrow miss"><span class="ingn">${n}</span><span class="who">Nobody yet</span></div>`;
+    const o=(OTHERS[n]||[]).join(", ");
+    return `<div class="rrow ${t.weak?"weak":""}"><span class="ingn">${n}</span><span class="who"><b>${t.who}</b>${t.lv?" Lv."+t.lv:""} (${t.sp})<br>${t.out}${t.weak?" · "+t.weak:""}</span></div>`}).join("");
+}
+document.querySelectorAll(".step button").forEach(b=>b.onclick=()=>{const k=b.dataset.s;st[k]=Math.max(0,Math.min(5,st[k]+ +b.dataset.d));render()});
+document.getElementById("ticket").onclick=()=>{st.ticket=!st.ticket;render()};
+document.getElementById("base").oninput=render;
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{st.cat=b.dataset.c;render()});
+fFit.onclick=()=>{st.fit=!st.fit;render()};
+fMade.onclick=()=>{st.made=!st.made;render()};
+fHave.onclick=()=>{st.have=!st.have;render()};
+fSort.onclick=()=>{st.sort=st.sort==="index"?"strength":"index";render()};
+
+// ---- Week planner ----
+// Helpers and what they produce per day (from TEAM estimates + side outputs)
+const HELP={};
+Object.entries(TEAM).forEach(([ing,t])=>{if(t.missing||t.who==="No one designated")return;
+  HELP[t.who]=HELP[t.who]||{};HELP[t.who][ing]=parseFloat(t.out.slice(1))});
+HELP["Blaster"]["Soothing Cacao"]=19;
+HELP["Fast King"]["Soothing Cacao"]=4.5;
+HELP["Mario"]["Greengrass Soybeans"]=16.4;
+const SLOTS=4; // 5th slot = healer
+const SRC={}; // who covers each ingredient
+Object.entries(TEAM).forEach(([ing,t])=>{if(!t.missing&&t.who!=="No one designated")SRC[ing]=t.who});
+SRC["Soothing Cacao"]="Blaster";
+const W={cat:"Curry",mode:"mono",a:null,b:null,swaps:2};
+function cover(r){const s=new Set();for(const [n] of r.i){if(!SRC[n])return null;s.add(SRC[n])}return [...s]}
+function out(team,days,acc){team.forEach(h=>Object.entries(HELP[h]).forEach(([n,v])=>acc[n]=(acc[n]||0)+v*days));return acc}
+function potFor(r,team){const base=+document.getElementById("base").value||0;let p=st.ticket?Math.floor(base*1.5):base;
+  if(team.includes("Jesus"))p+=31*st.jesus;if(team.includes("French Fry"))p+=31*st.ff;return p}
+function bestCounts(A,B,sup,maxA,maxB,both){let best={a:0,b:0,str:0};
+  for(let a=both?1:0;a<=maxA;a++)for(let b=both?1:0;b<=(B?Math.min(maxB,21-a):0);b++){
+    const need={};A.i.forEach(([n,q])=>need[n]=(need[n]||0)+q*a);if(B)B.i.forEach(([n,q])=>need[n]=(need[n]||0)+q*b);
+    if(Object.entries(need).some(([n,q])=>q>(sup[n]||0)+1e-9))continue;
+    const str=a*A.s+(B?b*B.s:0);if(str>best.str)best={a,b,str}}
+  return best}
+function planMono(A){
+  const core=cover(A);if(!core||core.length>SLOTS)return null;
+  const pool=Object.keys(HELP).filter(h=>!core.includes(h));
+  let best=null;
+  const tryTeam=t=>{if(potFor(A,t)<A.tot)return;const sup=out(t,7,{});const c=bestCounts(A,null,sup,21,0);
+    if(!best||c.str>best.str)best={...c,team:t,sup}};
+  tryTeam(core);
+  if(core.length<SLOTS)pool.forEach(h=>{tryTeam([...core,h]);if(core.length<SLOTS-1)pool.forEach(g=>{if(g>h)tryTeam([...core,h,g])})});
+  return best}
+function planDual(A,B){
+  const ca=cover(A),cb=cover(B);if(!ca||!cb||ca.length>SLOTS||cb.length>SLOTS)return null;
+  // fill each phase's free slots with the other phase's helpers to cut swaps
+  const ta=[...ca],tb=[...cb];
+  cb.forEach(h=>{if(!ta.includes(h)&&ta.length<SLOTS)ta.push(h)});
+  ca.forEach(h=>{if(!tb.includes(h)&&tb.length<SLOTS)tb.push(h)});
+  const swaps=ta.filter(h=>!tb.includes(h)).length;
+  if(swaps>W.swaps)return {tooMany:swaps};
+  const okA=potFor(A,ta)>=A.tot,okB=potFor(B,tb)>=B.tot;
+  let best=null;
+  if(!okA||!okB)return {noFit:!okA?A.n:B.n};
+  for(let da=1;da<=6;da++){
+    const sup=out(ta,da,{});out(tb,7-da,sup);
+    // A is cooked during A-days, B during B-days (pot skills depend on who's on the team)
+    const c=bestCounts(A,B,sup,da*3,(7-da)*3,true);
+    if(c.a&&c.b&&(!best||c.str>best.str))best={...c,da,sup,ta,tb,swaps}}
+  return best||{}}
+function wOpts(){
+  const rs=R.filter(r=>r.c===W.cat);
+  const o=rs.map(r=>`<option value="${R.indexOf(r)}">${cover(r)?"":"⛔ "}${r.n}</option>`).join("");
+  const A=document.getElementById("wA"),B=document.getElementById("wB");
+  A.innerHTML=o;B.innerHTML=o;
+  if(W.a==null||R[W.a].c!==W.cat)W.a=R.indexOf(rs[0]);
+  if(W.b==null||R[W.b].c!==W.cat||W.b===W.a)W.b=R.indexOf(rs.find(r=>R.indexOf(r)!==W.a));
+  A.value=W.a;B.value=W.b;B.style.display=W.mode==="dual"?"":"none";
+  document.getElementById("wSw").style.display=W.mode==="dual"?"":"none";
+}
+function wBest(){
+  const rs=R.filter(r=>r.c===W.cat&&cover(r));let top=null;
+  if(W.mode==="mono")rs.forEach(A=>{const p=planMono(A);if(p&&(!top||p.str>top.str))top={...p,A}});
+  else for(const A of rs)for(const B of rs){if(A===B)continue;const p=planDual(A,B);if(p&&!p.tooMany&&!p.noFit&&p.a!=null&&(!top||p.str>top.str))top={...p,A,B}}
+  if(top){W.a=R.indexOf(top.A);if(top.B)W.b=R.indexOf(top.B);wRender()}
+  else{wRender();document.getElementById("wOut").innerHTML=`<div class="note"><p>⛔ No ${W.mode==="dual"?"pair of ":""}${W.cat.toLowerCase()} dishes works with your pot settings${W.mode==="dual"?" and a max of "+W.swaps+" swap"+(W.swaps>1?"s":""):""}. Try the ticket, more skill procs${W.mode==="dual"?", or a higher swap limit":""}.</p></div>`}}
+const chip=h=>`<span class="tm">${h}</span>`;
+function table(need,sup){
+  const rows=Object.entries(need).filter(([,q])=>q>0).map(([n,q])=>{const sp=sup[n]||0;return [n,q,sp,sp?q/sp:1]}).sort((x,y)=>y[3]-x[3]);
+  return [rows,`<table class="wt"><tr><th>Ingredient</th><th>Need</th><th>Made/wk</th><th>Left</th></tr>
+  ${rows.map(([n,q,sp,f])=>`<tr><td>${n}<div class="bar"><i style="width:${Math.min(100,f*100)}%;background:${f>.9?"var(--bad)":f>.7?"var(--warn)":"var(--ok)"}"></i></div></td><td>${q}</td><td>${Math.round(sp)}</td><td>${Math.round(sp-q)}</td></tr>`).join("")}</table>`]}
+function wRender(){
+  document.querySelectorAll("#wCat button").forEach(b=>b.classList.toggle("on",b.dataset.v===W.cat));
+  document.querySelectorAll("#wMode button").forEach(b=>b.classList.toggle("on",b.dataset.v===W.mode));
+  document.querySelectorAll("#wSw button").forEach(b=>b.classList.toggle("on",+b.dataset.v===W.swaps));
+  wOpts();
+  const A=R[W.a],B=W.mode==="dual"?R[W.b]:null,O=document.getElementById("wOut");
+  for(const x of [A,B])if(x&&!cover(x)){O.innerHTML=`<div class="note"><p>⛔ ${x.n} needs an ingredient nobody gathers.</p></div>`;return}
+  if(W.mode==="mono"){
+    const p=planMono(A);
+    if(!p){O.innerHTML=`<div class="note"><p>⛔ ${A.n} doesn't fit your pot with any team. Change the pot settings above.</p></div>`;return}
+    const need={};A.i.forEach(([n,q])=>need[n]=q*p.a);const [rows,tbl]=table(need,p.sup);const left=21-p.a;
+    O.innerHTML=`<div class="note"><p><b>Team all week:</b> ${p.team.map(chip).join(" ")} + healer</p></div>
+    <div class="wsum"><div><b>${p.a}</b><span>× ${A.n}</span></div><div><b>${p.str.toLocaleString()}</b><span>Lv.55 strength / week</span></div></div>
+    <div class="note"><p>${left?`<b>${left} meal${left>1?"s":""}</b> left over (ingredients run short).`:"All 21 meals covered."} Tightest: <b>${rows[0]?rows[0][0]:"—"}</b>.</p></div>${tbl}`;
+    return}
+  if(A===B){O.innerHTML='<div class="note"><p>Pick two different dishes.</p></div>';return}
+  const p=planDual(A,B);
+  if(!p){O.innerHTML='<div class="note"><p>⛔ One of these dishes needs more than 4 helpers.</p></div>';return}
+  if(p.noFit){O.innerHTML=`<div class="note"><p>⛔ ${p.noFit} doesn't fit your pot with its team. Change the pot settings above or pick another dish.</p></div>`;return}
+  if(p.a==null){O.innerHTML='<div class="note"><p>⛔ Not enough ingredients to cook both dishes in one week with this team.</p></div>';return}
+  if(p.tooMany){O.innerHTML=`<div class="note"><p>⛔ Switching between these teams takes <b>${p.tooMany} swaps</b>, more than your limit of ${W.swaps}. Raise the limit or pick dishes that share helpers.</p></div>`;return}
+  const need={};A.i.forEach(([n,q])=>need[n]=(need[n]||0)+q*p.a);B.i.forEach(([n,q])=>need[n]=(need[n]||0)+q*p.b);
+  const [rows,tbl]=table(need,p.sup);const left=21-p.a-p.b;
+  const outA=p.ta.filter(h=>!p.tb.includes(h)),inB=p.tb.filter(h=>!p.ta.includes(h)),core=p.ta.filter(h=>p.tb.includes(h));
+  O.innerHTML=`<div class="note">
+   <p><b>Core all week:</b> ${core.map(chip).join(" ")||"none"} + healer</p>
+   <p><b>Days 1–${p.da}</b> (cook ${A.n}): ${outA.map(chip).join(" ")||"—"}</p>
+   <p><b>Days ${p.da+1}–7</b> (cook ${B.n}): swap in ${inB.map(chip).join(" ")||"—"}</p>
+   <p>${p.swaps} swap${p.swaps===1?"":"s"}, once, on the morning of day ${p.da+1}${p.da===0||p.da===7?" ":""}.</p></div>
+   <div class="wsum"><div><b>${p.a}</b><span>× ${A.n}</span></div><div><b>${p.b}</b><span>× ${B.n}</span></div><div><b>${p.str.toLocaleString()}</b><span>Lv.55 strength / week</span></div></div>
+   <div class="note"><p>${left?`<b>${left} meal${left>1?"s":""}</b> left over (ingredients run short).`:"All 21 meals covered."} Tightest: <b>${rows[0]?rows[0][0]:"—"}</b>.</p></div>${tbl}`;
+}
+document.querySelectorAll("#wCat button").forEach(b=>b.onclick=()=>{W.cat=b.dataset.v;W.a=W.b=null;wRender()});
+document.querySelectorAll("#wMode button").forEach(b=>b.onclick=()=>{W.mode=b.dataset.v;wRender()});
+document.querySelectorAll("#wSw button").forEach(b=>b.onclick=()=>{W.swaps=+b.dataset.v;wRender()});
+document.getElementById("wA").onchange=e=>{W.a=+e.target.value;wRender()};
+document.getElementById("wB").onchange=e=>{W.b=+e.target.value;wRender()};
+document.getElementById("wBest").onclick=wBest;
+load();roster();render();wRender();
+</script>
+</body>
+</html>
