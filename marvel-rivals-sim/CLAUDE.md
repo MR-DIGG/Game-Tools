@@ -1,0 +1,5 @@
+-We are creating a sleek visualizer app one patch at a time trying for high wuality work.
+- Increment the real_version variable after each patch by 0.001 (Ex. 1.115 to 1.116, 0.009 to 0.010)
+- After each patch, append an entry to the patch_notes markdown with bullet points covering what was changed. If implementing a new system or redesigning an old one, write with enough depth that a new agent reading this log could understand how the system functions. If any single bullet requires more than 2 sentences to be accurate, create a separate file at patch-notes/patch-notes-[Version#]-[short-description].md with the full detail. Reference the file in the bullet.
+- Whenever making an adjustment to a visual element or ui piece, reference the design_system file.
+- Whenever naming variables in the Heroes file reference the variable_naming_system file.
