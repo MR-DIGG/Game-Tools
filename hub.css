@@ -1,0 +1,47 @@
+/* Hub page styles only. Tools in subfolders must not depend on this file. */
+:root {
+  --bg: #0e1014;
+  --surface: #171a21;
+  --surface-hover: #1e222b;
+  --border: #2a2f3a;
+  --text: #e6e8ec;
+  --muted: #9aa1ad;
+  --accent: #7aa2ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+}
+main { max-width: 960px; margin: 0 auto; padding: 48px 16px 64px; }
+header h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+header p { color: var(--muted); margin: 0 0 32px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  padding: 0; margin: 0; list-style: none;
+}
+.card {
+  display: flex; flex-direction: column; gap: 6px;
+  height: 100%;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: inherit; text-decoration: none;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.card:hover, .card:focus-visible {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  outline: none;
+}
+.card .game { color: var(--accent); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.card h2 { font-size: 1.15rem; margin: 0; }
+.card p { color: var(--muted); margin: 0; font-size: .95rem; }
+footer { margin-top: 48px; color: var(--muted); font-size: .85rem; }
