@@ -7,7 +7,7 @@ This repo is a static GitHub Pages site (plain HTML/CSS/JS, served from the `mai
 1. **Text and data only.** No official art, logos, character portraits, sprites, icons or screenshots from any game. Character, item and move names as plain text are fine. Nintendo / The Pokémon Company is especially strict, so `pokemon-sleep-cooking/` stays text-only. Before committing any image, look at it; if it is game art, a screenshot, or a commercial product/brand image, leave it out and tell the owner.
 2. **Each tool is self-contained in its own folder.** No shared build step, no frameworks, no bundler. `hub.css` is only for the hub page; tools must never link to it or to anything outside their own folder (CDN libraries and web fonts are OK).
 3. **Don't refactor working tools unless asked.** Fix only what is needed (for example relative paths). No unrequested rewrites, reformatting or "improvements".
-4. **Keep the repo private** until the owner says to make it public.
+4. **The repo is public** (since 2026-12-02) and served by GitHub Pages. Keep personal details (real names, emails, local file paths) out of committed files.
 5. **Tool-level CLAUDE.md files still apply** inside their folder (for example `marvel-rivals-sim/CLAUDE.md`: bump `real_version` by 0.001 per patch, append to `PATCH_NOTES.md`, put detailed notes in `patch-notes/`, follow `DESIGN_SYSTEM.md` and `variable_naming_system.md`).
 
 ## Adding a tool
